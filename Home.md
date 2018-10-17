@@ -30,7 +30,7 @@ Current performance is about 284500 instructions / sec in a Core-i5@2.2Ghz
 
 
 ### Structure
-
+![Modules' hierarchy](https://github.com/mariusmm/RISC-V-TLM/blob/master/doc/Hierarchy.png)
 
 
 ## TODO
