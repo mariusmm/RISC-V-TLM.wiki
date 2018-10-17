@@ -69,6 +69,8 @@ $ ./RISCV_TLM asm/BasicLoop.hex
 ```
 
 ## Test
+See [Test page](Test) for more information.
+
 In the asm directory there are some basic assembly examples.
 
 I "compile" one file with the follwing command:
