@@ -10,7 +10,13 @@ I'm using [riscv-gnu-toolchain](https://github.com/riscv/riscv-gnu-toolchain) co
 
 ## Basic ASM code test
 Basic ASM code to test some of the basic instructions. Very basic code with few instructions.
-All passed.
+
+To compile the code, the following instructions do the job:
+```
+$ riscv32-unknown-linux-gnu-as  EternalLoop.asm -o EternalLoop.o
+$ riscv32-unknown-linux-gnu-ld -T ../my_linker_script.ld EternalLoop.o -o EternalLoop.elf
+$ objcopy -O ihex EternalLoop.elf EternalLoop.hex
+```
 
 ## Basic C code test
 Few tiny projects to test more complex code running in the simulator.
