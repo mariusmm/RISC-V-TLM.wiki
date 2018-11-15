@@ -30,7 +30,7 @@ CFLAGS = -Wall -I. -O0 -nostdlib -march=rv32i -mabi=ilp32 --entry main
 
 ## riscv-tests
 
-[riscv-tests](https://github.com/riscv/riscv-tests) passed isa tests passed. 
+Almost all [riscv-tests](https://github.com/riscv/riscv-tests) tests passed (see below)
 Need to change linker script (riscv-tests/env/p/link.ld) to move the text address to 0x2000:
 
 ```OUTPUT_ARCH( "riscv" )
@@ -50,4 +50,26 @@ SECTIONS
   _end = .;
 }
 ```
+
+
+Here the list of tests RISCV-TLM are currently passing:
+
+`rv32mi-p-breakpoint`, `rv32mi-p-ma_addr`, `rv32mi-p-ma_fetch`,
+`rv32si-p-scall`, `rv32ui-p-add`, `rv32ui-p-addi`, `rv32ui-p-and`,
+`rv32ui-p-andi`,  `rv32ui-p-auipc`, `rv32ui-p-beq`, `rv32ui-p-bge`,
+`rv32ui-p-bgeu`, `rv32ui-p-blt`, `rv32ui-p-bltu`, `rv32ui-p-bne`,
+`rv32ui-p-fence_i`, `rv32ui-p-jal`, `rv32ui-p-jalr`, `rv32ui-p-lb`,
+`rv32ui-p-lbu`, `rv32ui-p-lh`, `rv32ui-p-lhu`, `rv32ui-p-lui`, `rv32ui-p-lw`,
+`rv32ui-p-or`, `rv32ui-p-ori`, `rv32ui-p-sb`, `rv32ui-p-sh`, `rv32ui-p-simple`,
+`rv32ui-p-sll`, `rv32ui-p-slli`, `rv32ui-p-slt`, `rv32ui-p-slti`,
+`rv32ui-p-sltiu`, `rv32ui-p-sltu`, `rv32ui-p-sra`, `rv32ui-p-srai`,
+`rv32ui-p-srl`, `rv32ui-p-srli`, `rv32ui-p-sub`, `rv32ui-p-sw`, `rv32ui-p-xor`,
+`rv32ui-p-xori`, `rv32um-p-div`, `rv32um-p-divu`, `rv32um-p-mul`,
+`rv32um-p-mulh`, `rv32um-p-mulhsu`, `rv32um-p-mulhu`, `rv32um-p-rem`,
+`rv32um-p-remu`
+
+Tests failing yet (and they shoul pass):
+
+`rv32mi-p-mcsr`, `rv32mi-p-illegal`, `rv32mi-p-mcsr`, `rv32mi-p-sbreak`,
+`rv32mi-p-shamt`, `rv32si-p-wfi`, `rv32ua-p-lrsc`, **`rv32uc-p-rvc`**,
 
