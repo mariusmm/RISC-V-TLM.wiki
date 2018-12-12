@@ -67,9 +67,11 @@ Here the list of tests RISCV-TLM are currently passing:
 `rv32ui-p-xori`, `rv32um-p-div`, `rv32um-p-divu`, `rv32um-p-mul`,
 `rv32um-p-mulh`, `rv32um-p-mulhsu`, `rv32um-p-mulhu`, `rv32um-p-rem`,
 `rv32um-p-remu`, `rv32uc-p-rvc`, `rv32si-p-wfi`, `rv32mi-p-csr`, `rv32mi-p-mcsr`,
-`rv32mi-p-shamt`, `rv32mi-p-sbreak`, `rv32mi-p-illegal`
+`rv32mi-p-shamt`, `rv32mi-p-sbreak`, `rv32mi-p-illegal`, `rv32ua-p-lrsc`
+`rv32ua-p-amoadd_w`, `rv32ua-p-amoand_w`, `rv32ua-p-amomaxu_w`,`rv32ua-p-amomax_w`,
+`rv32ua-p-amomax_w`, `rv32ua-p-amomin_w`, `rv32ua-p-amoor_w`, `rv32ua-p-amoswap_w`,
+`rv32ua-p-amoxor_w`
 
 Tests failing (it uses A extension, not implemented yet):
-
-`rv32ua-p-lrsc`
+`rv32si-p-dirty`, `rv32si-p-sbreak`
 
