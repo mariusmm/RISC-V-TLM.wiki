@@ -31,26 +31,6 @@ CFLAGS = -Wall -I. -O0 -nostdlib -march=rv32i -mabi=ilp32 --entry main
 ## riscv-tests
 
 Almost all [riscv-tests](https://github.com/riscv/riscv-tests) tests passed (see below)
-Need to change linker script (riscv-tests/env/p/link.ld) to move the text address to 0x2000:
-
-```OUTPUT_ARCH( "riscv" )
-ENTRY(_start)
-
-SECTIONS
-{
-  . = 0x00002000;
-  .text.init : { *(.text.init) }
-  . = ALIGN(0x1000);
-  .tohost : { *(.tohost) }
-  . = ALIGN(0x1000);
-  .text : { *(.text) }
-  . = ALIGN(0x1000);
-  .data : { *(.data) }
-  .bss : { *(.bss) }
-  _end = .;
-}
-```
-
 
 Here the list of tests RISCV-TLM are currently passing:
 
@@ -72,6 +52,5 @@ Here the list of tests RISCV-TLM are currently passing:
 `rv32ua-p-amomax_w`, `rv32ua-p-amomin_w`, `rv32ua-p-amoor_w`, `rv32ua-p-amoswap_w`,
 `rv32ua-p-amoxor_w`
 
-Tests failing (it uses A extension, not implemented yet):
+Tests failing (why?):
 `rv32si-p-dirty`, `rv32si-p-sbreak`
-
