@@ -27,12 +27,13 @@ Brief description of the modules:
 * Simulator: Top-level entity that builds & starts the simulation
 * BusCtrl: Simple bus manager
 * Trace: Simple trace peripheral
+* Timer: Simple IRQ programable real-time counter peripheral
 
 Helper classes:
 * Performance: Performance indicators stores here (singleton class)
 * Log: Log class to log them all (singleton class)
 
-Current performance is about 284500 instructions / sec in a Intel Core
+Current performance is about 1.500.000 instructions / sec in a Intel Core
 i5-5200<span>@</span>2.2Ghz
 
 
@@ -45,20 +46,20 @@ i5-5200<span>@</span>2.2Ghz
 This is a preliminar and incomplete version.
 
 Task to do:
-- [x]  Implement all missing instructions (Execute)
+- [x] Implement all missing instructions (Execute)
 - [x] Implement CSRs (where/how?)
 - [ ] Add full support to read file with memory contents (to memory.h)
    - [ ] .elf files
    - [x] .hex files (only partial .hex support)
 - [ ]  Connect some TLM peripherals
-     - [x]  Debug module similiar to ARM's ITM
+     - [x] Debug module similiar to ARM's ITM
      - [ ] Some standard UART model
      - [ ] ...
 - [ ] Implement interrupts
      - [x] implement timer (mtimecmp) & timer interrupt  
      - [ ] generic IRQ comtroller
 - [x] Test, test, test & test. I'm sure there are a ~~lot of~~ some bugs in the code
-     - [x] riscv-test almost complete (see [Test](Tests.md))
+     - [x] riscv-test almost complete (see [Test](Tests))
      - [ ] riscv-compliance WiP
 * Improve structure and modules hierarchy
 * Add 64 & 128 bits architecture (RV64I, RV128I)
@@ -90,9 +91,9 @@ In the asm directory there are some basic assembly examples.
 I "compile" one file with the follwing command:
 ```
 $ cd asm
-$ riscv32-unknown-linux-gnu-as  EternalLoop.asm -o EternalLoop.o
-$ riscv32-unknown-linux-gnu-ld -T ../my_linker_script.ld EternalLoop.o -o EternalLoop.elf
-$ objcopy -O ihex EternalLoop.elf EternalLoop.hex
+$ riscv32-unknown-elf-as  EternalLoop.asm -o EternalLoop.o
+$ riscv32-unknown-elf-ld -T ../my_linker_script.ld EternalLoop.o -o EternalLoop.elf
+$ riscv32-unknown-elf-objcopy -O ihex EternalLoop.elf EternalLoop.hex
 $ cd ..
 $ ./RISCV_SCTLM asm/EternalLoop.hex
 ```
