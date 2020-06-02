@@ -52,5 +52,14 @@ Here the list of tests RISCV-TLM are currently passing:
 `rv32ua-p-amomax_w`, `rv32ua-p-amomin_w`, `rv32ua-p-amoor_w`, `rv32ua-p-amoswap_w`,
 `rv32ua-p-amoxor_w`
 
-Tests failing (why?):
+Tests failing :
 `rv32si-p-dirty`, `rv32si-p-sbreak`
+
+## riscv-compliance
+The following [riscv-compliance](https://github.com/riscv/riscv-compliance/) tests passed:
+
+* rv32i
+* rv32im
+* rv32imc
+* rv32Zicsr
+* rv32Zifencei
