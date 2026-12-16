@@ -1,15 +1,82 @@
-RISC-V-TLM can simulate a standard binary compiled for 32 bits RISC-V.
-Using GCC compiler, it is necessary the following options:
+# Compiling a program for RISC-V-TLM
 
-`
--static -march=rv32imac -mabi=ilp32 --specs=nosys.specs
-`
+This page is about bare-metal programs for the `embedded` profile (the default). For Linux, see
+[Booting Linux](Booting-Linux).
 
-* -static : to add all necessary libraries to the binary file (not shared libraries used)
-* -march=rv32imac : sets the architecture, in this case risc-v 32 bits, with I, M, A & C extensions. 
-* -mabi=ilp32 : ABI (Application Binary Interface) set to use integers, longs and pointers to be 32 bits long (long long will be 64 bits, char is 8 bits and short is 16 bits long), soft-floating point (see [this link](https://www.sifive.com/blog/all-aboard-part-1-compiler-args) for more information).
-* --specs=nosys.specs : inform GCC to use newlib-nano system library (the most used library in embedded). This library offers empty implementations of POSIX system calls.
+## Compiler options
 
-No more options are required to obtain a runnable binary for RISC-V-TLM simulator. You can add your typical flags (-Wall, -O2/3/s, etc.).
+With the xPack toolchain (`riscv-none-elf-`, see [Getting started](Getting-started)):
 
-No special linker scripts required, RISC-V-TLM automatically remaps executable segment to memory address 0x0000_0000.
+```sh
+# RV32
+riscv-none-elf-gcc -O2 -static -march=rv32imac -mabi=ilp32 --specs=nosys.specs main.c -o main.elf
+build/RISCV_TLM -c -f main.elf
+# RV64
+riscv-none-elf-gcc -O2 -static -march=rv64imac -mabi=lp64 --specs=nosys.specs main.c -o main.elf
+build/RISCV_TLM -c -R 64 -f main.elf
+```
+
+* `-static`: link all libraries into the binary.
+* `-march=rv32imac` / `rv64imac`: the simulator implements I, M, A and C, with Zicsr and Zifencei. There is no
+  floating point unit (F and D are not implemented), so use a soft-float ABI.
+* `-mabi=ilp32` / `lp64`: soft-float ABIs for RV32 and RV64.
+* `--specs=nosys.specs`: newlib with empty system calls. The linker warns that `_close`, `_read` and others "are not
+  implemented"; that is expected.
+
+You can add your usual flags (`-Wall`, `-O2`, `-Os`, ...).
+
+## Memory and linker scripts
+
+The simulator loads each ELF segment at its physical address, and starts at the ELF entry point. With the
+`embedded` profile the RAM starts at 0x0 and has 16 MiB (`-m` and `-b` change that). The default linker script of
+the toolchain places the program at 0x10000, which fits, so no linker script is needed.
+
+A program that needs another layout can use its own linker script; `tests/C/link.ld` is an example.
+
+## Printing
+
+The Trace peripheral at 0x40000000 prints every byte written to it. To make `printf` use it, define `_write`:
+
+```c
+#define TRACE (*(volatile unsigned char *)0x40000000)
+
+int _write(int fd, const char *p, int n)
+{
+    (void)fd;
+    for (int i = 0; i < n; i++) {
+        TRACE = p[i];
+    }
+    return n;
+}
+```
+
+`tests/C/long_test1/Helper_functions.c` has the same function and the other system calls.
+
+## Ending the simulation
+
+After `main` returns, newlib's `_exit` loops forever. To end the simulation, define your own `_exit`:
+
+```c
+void _exit(int code)
+{
+    (void)code;
+    __asm__ volatile("ebreak");   /* ends the simulation while mtvec is 0 */
+    for (;;) {
+    }
+}
+```
+
+In the `embedded` profile, while no trap handler is installed (`mtvec` = 0), an `EBREAK` stops the simulation. Other
+ways:
+
+* a write to `tohost` (riscv-tests convention): the value 1 means pass and gives exit code 0; any other value gives
+  exit code 1. An ELF file with a `tohost` symbol needs no option; otherwise pass its address with `-H`;
+* any access at 0x90000000 or above (legacy end of test);
+* `-M ns`, a timeout (exit code 3).
+
+## Interrupts
+
+The `embedded` profile has a simple timer at 0x40004000 (a 64-bit counter in nanoseconds and a comparator) that
+raises the machine timer interrupt. `tests/C/timer` and the FreeRTOS port in `tests/FreeRTOS` use it. The `linux`
+profile has a standard CLINT and PLIC instead (see the
+[memory map](https://github.com/mariusmm/RISC-V-TLM#memory-map)).

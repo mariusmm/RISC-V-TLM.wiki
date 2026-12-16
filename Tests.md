@@ -1,65 +1,52 @@
-# Tests performed
+# Tests
 
-Here I summarize the test performed to the simulator.
+The current results, per profile and architecture, and the commands to run every suite are in
+[doc/passed_tests.md](https://github.com/mariusmm/RISC-V-TLM/blob/master/doc/passed_tests.md). The known deviations
+from the specifications, and the tests that show them, are in
+[doc/SPEC_COMPLIANCE.md](https://github.com/mariusmm/RISC-V-TLM/blob/master/doc/SPEC_COMPLIANCE.md).
 
-## Toolchain
-I'm using [riscv-gnu-toolchain](https://github.com/riscv/riscv-gnu-toolchain) compiled with the following config options:
+## Test suites
+
+* [riscv-tests](https://github.com/riscv-software-src/riscv-tests): RV32 and RV64 `ui`, `um`, `ua`, `uc`, `mi`, with
+  both profiles; with the `linux` profile also `si` and the user tests with virtual memory on (`v` environment).
+* ACT4, the RISC-V architectural certification tests (riscv-arch-test, branch `act4`), with the results checked
+  against the Sail reference model, for both profiles, RV32 and RV64. All pass except two per configuration.
+* The example programs in `tests/`: C, C++ and FreeRTOS.
+* Loader and device tree tests, UART tests, GDB server tests.
+* Linux: OpenSBI and Linux boot to `/init`, and a Buildroot user space boots to `login:` (see
+  [Booting Linux](Booting-Linux)).
+
+## Continuous integration
+
+Every pull request runs `.github/workflows/ci.yml`:
+
+| Job | What it checks |
+| --- | --- |
+| Build | GCC and Clang, warnings are errors |
+| riscv-tests | `ci/run-riscv-tests.sh` |
+| ACT4 | `ci/run-act4.sh`, configurations in `ci/act4` |
+| Example programs | `ci/run-smoke-tests.sh`, and the GDB server (`ci/run-gdb-tests.sh`) |
+| Sanitizers | the tests above on an ASan + UBSan build |
+| Linux boot | OpenSBI and Linux boot, and commands typed at the shell (`ci/linux/`) |
+| Docker image | the image builds |
+
+Every night, `.github/workflows/nightly.yml` measures the performance (Dhrystone, FreeRTOS and the Linux boot time,
+with a warning on a drop of more than 10 %) and runs cppcheck and clang-tidy. `.github/workflows/linux-userspace.yml`
+boots the Buildroot user space and logs in.
+
+Tests that fail today are listed in `ci/riscv-tests/xfail-*.txt` and `ci/act4/*/xfail.txt`. A job fails on a new
+failure, and also when a listed test starts to pass: remove it from the list in the same pull request.
+
+## Running the tests locally
+
+The scripts use the `riscv-none-elf-` toolchain by default; set `RISCV_PREFIX` for another one, and `PROFILE=linux`
+for the `linux` profile. For example:
+
+```sh
+git clone https://github.com/riscv-software-src/riscv-tests.git && git -C riscv-tests submodule update --init env
+ci/run-riscv-tests.sh build/RISCV_TLM riscv-tests 64
+ci/run-smoke-tests.sh build/RISCV_TLM
+ci/run-gdb-tests.sh build/RISCV_TLM
 ```
-./configure --prefix=/opt/riscv --with-arch=rv32i --with-abi=ilp32
-```
 
-## Basic ASM code test
-Basic ASM code to test some of the basic instructions. Very basic code with few instructions.
-
-To compile the code, the following instructions do the job:
-```
-$ riscv32-unknown-linux-gnu-as  EternalLoop.asm -o EternalLoop.o
-$ riscv32-unknown-linux-gnu-ld -T ../my_linker_script.ld EternalLoop.o -o EternalLoop.elf
-$ objcopy -O ihex EternalLoop.elf EternalLoop.hex
-```
-
-## Basic C code test
-Few tiny projects to test more complex code running in the simulator.
-
-
-Each project is compiled without std libraries and with some tricks:
-
-```
-CFLAGS = -Wall -I. -O0 -nostdlib -march=rv32i -mabi=ilp32 --entry main
-```
-
-## riscv-tests
-
-Almost all [riscv-tests](https://github.com/riscv/riscv-tests) tests passed (see below)
-
-Here the list of tests RISCV-TLM are currently passing:
-
-`rv32mi-p-breakpoint`, `rv32mi-p-ma_addr`, `rv32mi-p-ma_fetch`,
-`rv32si-p-scall`, `rv32ui-p-add`, `rv32ui-p-addi`, `rv32ui-p-and`,
-`rv32ui-p-andi`,  `rv32ui-p-auipc`, `rv32ui-p-beq`, `rv32ui-p-bge`,
-`rv32ui-p-bgeu`, `rv32ui-p-blt`, `rv32ui-p-bltu`, `rv32ui-p-bne`,
-`rv32ui-p-fence_i`, `rv32ui-p-jal`, `rv32ui-p-jalr`, `rv32ui-p-lb`,
-`rv32ui-p-lbu`, `rv32ui-p-lh`, `rv32ui-p-lhu`, `rv32ui-p-lui`, `rv32ui-p-lw`,
-`rv32ui-p-or`, `rv32ui-p-ori`, `rv32ui-p-sb`, `rv32ui-p-sh`, `rv32ui-p-simple`,
-`rv32ui-p-sll`, `rv32ui-p-slli`, `rv32ui-p-slt`, `rv32ui-p-slti`,
-`rv32ui-p-sltiu`, `rv32ui-p-sltu`, `rv32ui-p-sra`, `rv32ui-p-srai`,
-`rv32ui-p-srl`, `rv32ui-p-srli`, `rv32ui-p-sub`, `rv32ui-p-sw`, `rv32ui-p-xor`,
-`rv32ui-p-xori`, `rv32um-p-div`, `rv32um-p-divu`, `rv32um-p-mul`,
-`rv32um-p-mulh`, `rv32um-p-mulhsu`, `rv32um-p-mulhu`, `rv32um-p-rem`,
-`rv32um-p-remu`, `rv32uc-p-rvc`, `rv32si-p-wfi`, `rv32mi-p-csr`, `rv32mi-p-mcsr`,
-`rv32mi-p-shamt`, `rv32mi-p-sbreak`, `rv32mi-p-illegal`, `rv32ua-p-lrsc`
-`rv32ua-p-amoadd_w`, `rv32ua-p-amoand_w`, `rv32ua-p-amomaxu_w`,`rv32ua-p-amomax_w`,
-`rv32ua-p-amomax_w`, `rv32ua-p-amomin_w`, `rv32ua-p-amoor_w`, `rv32ua-p-amoswap_w`,
-`rv32ua-p-amoxor_w`
-
-Tests failing :
-`rv32si-p-dirty`, `rv32si-p-sbreak`
-
-## riscv-compliance
-The following [riscv-compliance](https://github.com/riscv/riscv-compliance/) tests passed:
-
-* rv32i
-* rv32im
-* rv32imc
-* rv32Zicsr
-* rv32Zifencei
+The pinned commits of riscv-tests and ACT4, and the Sail release, are in the workflow file.
