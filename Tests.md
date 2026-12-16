@@ -7,14 +7,16 @@ from the specifications, and the tests that show them, are in
 
 ## Test suites
 
-* [riscv-tests](https://github.com/riscv-software-src/riscv-tests): RV32 and RV64 `ui`, `um`, `ua`, `uc`, `mi`, with
-  both profiles; with the `linux` profile also `si` and the user tests with virtual memory on (`v` environment).
+* [riscv-tests](https://github.com/riscv-software-src/riscv-tests): RV32 and RV64 `ui`, `um`, `ua`, `uc`, `mi`, `uf`,
+  `ud`, with both profiles; with the `linux` profile also `si` and the user tests with virtual memory on (`v`
+  environment). The FP suites run with `-F fd`, and `uf` also with `-F f`.
 * ACT4, the RISC-V architectural certification tests (riscv-arch-test, branch `act4`), with the results checked
-  against the Sail reference model, for both profiles, RV32 and RV64. All pass except two per configuration.
+  against the Sail reference model, for both profiles, RV32 and RV64, with F and D (`-F fd`). All pass except two
+  per configuration.
 * The example programs in `tests/`: C, C++ and FreeRTOS.
 * Loader and device tree tests, UART tests, GDB server tests.
-* Linux: OpenSBI and Linux boot to `/init`, and a Buildroot user space boots to `login:` (see
-  [Booting Linux](Booting-Linux)).
+* Linux: OpenSBI and Linux boot to `/init`, with and without the FPU, and a Buildroot `rv64gc` user space boots to
+  `login:` (see [Booting Linux](Booting-Linux)).
 
 ## Continuous integration
 
@@ -44,7 +46,8 @@ for the `linux` profile. For example:
 
 ```sh
 git clone https://github.com/riscv-software-src/riscv-tests.git && git -C riscv-tests submodule update --init env
-ci/run-riscv-tests.sh build/RISCV_TLM riscv-tests 64
+ci/run-riscv-tests.sh build/RISCV_TLM riscv-tests 64              # ui um ua uc mi uf ud
+FP=f ci/run-riscv-tests.sh build/RISCV_TLM riscv-tests 64 uf      # the F suite without D
 ci/run-smoke-tests.sh build/RISCV_TLM
 ci/run-gdb-tests.sh build/RISCV_TLM
 ```

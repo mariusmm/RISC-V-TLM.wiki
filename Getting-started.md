@@ -47,6 +47,7 @@ The options used most often:
 | --- | --- |
 | `-R 32` / `-R 64` | 32-bit or 64-bit architecture |
 | `-P embedded` / `-P linux` | the platform (see [Home](Home)) |
+| `-F none` / `-F f` / `-F fd` | floating point: none (default), F, or F and D (see [Compiling a program](Compiling-a-program-for-RISC-V-TLM#floating-point-in-hardware)) |
 | `-M ns` | stop after this simulated time (exit code 3) |
 | `-H address` | address of `tohost` (riscv-tests convention); not needed for an ELF file with a `tohost` symbol |
 | `-D` / `-g port` | wait for GDB on port 1234, or on another port (see [Debugging with GDB](Debugging-with-GDB)) |

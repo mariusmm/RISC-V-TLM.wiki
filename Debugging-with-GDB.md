@@ -20,6 +20,8 @@ debug at source level.
 * Watchpoints on loads and stores: `watch`, `rwatch`, `awatch`.
 * Registers: x0-x31 and pc, and the CSRs by name (`info registers mstatus`, `p $satp`, `set $mscratch = 1`), read
   and write. The server sends GDB a target description with the CSRs of the configuration (`info all-registers`).
+* With `-F f` or `-F fd`, the floating-point registers by their ABI names (`p $fa0`, `info registers ft0`,
+  `set $ft1 = 2.5`) and `fflags`, `frm` and `fcsr`. With D, an f register shows both as `float` and as `double`.
 * Memory, read and write (`x`, `print`, `set var`), at the addresses the program sees. With the `linux` profile and
   paging on, the MMU translates them in the current privilege mode, without the permission checks.
 * Device registers (UART, CLINT, PLIC, legacy timer) can be read. Reading one has no side effects: the UART receive

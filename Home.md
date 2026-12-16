@@ -2,7 +2,8 @@
 
 RISC-V-TLM is a RISC-V instruction set simulator written in SystemC and TLM-2.
 
-It simulates RV32IMAC and RV64IMAC (with Zicsr, Zifencei and Zicntr) in two profiles:
+It simulates RV32IMAC and RV64IMAC (with Zicsr, Zifencei and Zicntr), and optionally the F and D floating-point
+extensions (`-F f` or `-F fd`, that is RV32GC and RV64GC), in two profiles:
 
 * `embedded` (default): M-mode only, RAM at 0x0. For bare-metal programs and RTOSes such as FreeRTOS.
 * `linux`: M, S and U modes, Sv32/Sv39 virtual memory, CLINT, PLIC, an NS16550A UART and a power-off device, RAM at

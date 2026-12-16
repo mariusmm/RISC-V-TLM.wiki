@@ -17,13 +17,31 @@ build/RISCV_TLM -c -R 64 -f main.elf
 ```
 
 * `-static`: link all libraries into the binary.
-* `-march=rv32imac` / `rv64imac`: the simulator implements I, M, A and C, with Zicsr and Zifencei. There is no
-  floating point unit (F and D are not implemented), so use a soft-float ABI.
+* `-march=rv32imac` / `rv64imac`: the simulator implements I, M, A and C, with Zicsr and Zifencei. Floating point
+  is done in software, so this runs without the FPU.
 * `-mabi=ilp32` / `lp64`: soft-float ABIs for RV32 and RV64.
 * `--specs=nosys.specs`: newlib with empty system calls. The linker warns that `_close`, `_read` and others "are not
   implemented"; that is expected.
 
 You can add your usual flags (`-Wall`, `-O2`, `-Os`, ...).
+
+## Floating point in hardware
+
+The F (single precision) and D (double precision) extensions are optional: enable them with `-F f` or `-F fd`.
+Build the program for them, with a hard-float ABI:
+
+```sh
+# RV32 with F and D
+riscv-none-elf-gcc -O2 -static -march=rv32imafdc -mabi=ilp32d --specs=nosys.specs main.c -o main.elf -lm
+build/RISCV_TLM -c -F fd -f main.elf
+# RV64 with F only
+riscv-none-elf-gcc -O2 -static -march=rv64imafc -mabi=lp64f --specs=nosys.specs main.c -o main.elf -lm
+build/RISCV_TLM -c -R 64 -F f -f main.elf
+```
+
+In the `embedded` profile `mstatus.FS` starts as Initial, so the program can use the FPU at once, with no start-up
+code. Without `-F`, the first FP instruction stops the simulation with the message "Floating-point instruction:
+enable the FPU with -F f or -F fd" (or traps as an illegal instruction, once the program has a trap handler).
 
 ## Memory and linker scripts
 
